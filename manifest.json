@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "manifest_version": 3,
+  "name": "Social Shot",
+  "description": "Social Shot is a chrome extension that allows you to share your favorite web pages with your friends and family.",
+  "action": {
+    "default_popup": "js/index.html",
+    "default_title": "Social Shot"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.reddit.com/*"],
+      "js": ["content.js"]
+    }
+  ],
+  "permissions": ["tabs", "storage"],
+  "background": {
+    "service_worker": "background.js"
+  }
+}

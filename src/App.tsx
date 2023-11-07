@@ -1,24 +1,46 @@
-import React from 'react';
-import logo from './logo.svg';
-import './App.css';
+import { useState } from "react";
+import "./App.css";
+// import useChromeLocalVariables from "./hooks/useChromeLocalVariables";
+
+declare var chrome: any;
 
 function App() {
+  const [selectedPost, setSelectedPost] = useState();
+  const [selectedComments, setSelectedComments] = useState([]);
+
+  function enableSelection() {
+    console.log("enableSelection");
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs: any) => {
+      chrome.tabs.sendMessage(tabs[0].id, {
+        action: `enableSelection`,
+      });
+    });
+  }
+
+  chrome.runtime.onMessage.addListener(function (
+    message,
+    sender,
+    sendResponse
+  ) {
+    if (message.type === "selection") {
+      console.log("message", message);
+      setSelectedPost(message.data.selectedPost);
+      setSelectedComments(message.data.selectedComments);
+    }
+  });
+
   return (
     <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.tsx</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+      <div
+        style={{
+          width: "100%",
+          padding: "0.1rem",
+        }}
+      >
+        <h1>Social Shot</h1>
+        <div>Options // todo </div>
+        <button onClick={enableSelection}>Select Post and Comments</button>
+      </div>
     </div>
   );
 }
