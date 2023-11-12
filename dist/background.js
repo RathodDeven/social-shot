@@ -8,18 +8,15 @@ chrome.runtime.onMessage.addListener(function (message, sender, sendResponse) {
 
     console.log("listining in background js", message);
 
-    // create a new window for the popup
-    chrome.windows.create(
+    // Create a new tab for the popup
+    chrome.tabs.create(
       {
         url: "/js/index.html",
-        type: "popup",
-        width: 400,
-        height: 600,
       },
-      function (window) {
-        // send a message to the popup with the selected post and comments
+      function (tab) {
+        // Send a message to the newly created tab with the selected post and comments
         setTimeout(() => {
-          chrome.tabs.sendMessage(window.tabs[0].id, {
+          chrome.tabs.sendMessage(tab.id, {
             type: "selection",
             data: {
               selectedPost: selectedPost,
@@ -27,6 +24,8 @@ chrome.runtime.onMessage.addListener(function (message, sender, sendResponse) {
             },
           });
         }, 2000);
+        // Focus on the newly created tab
+        chrome.tabs.update(tab.id, { active: true });
       }
     );
   }

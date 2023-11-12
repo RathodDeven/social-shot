@@ -84,12 +84,11 @@ const postListener = (event) => {
   event.stopPropagation();
 
   const post = event.target.closest(".Post");
+  const content = post.innerHTML;
 
   if (!post) {
     return;
   }
-
-  const content = post.innerHTML;
 
   if (selectedPost) {
     selectedPost = null;
@@ -107,17 +106,32 @@ const commentListener = (event) => {
   event.stopPropagation();
 
   const comment = event.target.closest(".Comment");
+  const content = comment.innerHTML;
+
+  const parent = comment.parentElement;
+  const computedStyle = getComputedStyle(parent);
+  const paddingLeft = computedStyle.getPropertyValue("padding-left");
+  console.log(paddingLeft);
+  const paddingInPx = parseInt(
+    paddingLeft.substring(0, paddingLeft.length - 2)
+  );
+
+  const childrenNumber = (paddingInPx - 16) / 21;
+  console.log(childrenNumber);
+
+  const selectedComment = {
+    content,
+    childrenNumber,
+  };
 
   if (!comment) {
     return;
   }
 
-  const content = comment.innerHTML;
-
   // check if the post is already selected
-  const index = selectedComments.indexOf(content);
+  const index = selectedComments.indexOf(selectedComment);
   if (index === -1) {
-    selectedComments.push(content);
+    selectedComments.push(selectedComment);
     comment.style.border = selectedDivBorder;
   } else {
     selectedComments.splice(index, 1);
@@ -142,6 +156,27 @@ const addEvenntListenersToPostsAndComments = () => {
     comment.addEventListener("click", commentListener);
   });
 };
+
+function sortSelectedComments(selectedComments) {
+  // sort the selected comments based on what comment comes first inn the dom
+
+  // get all the comments
+  const comments = document.getElementsByClassName("Comment");
+
+  // create a map of comment and its index
+  const commentIndexMap = {};
+
+  Array.from(comments).forEach((comment, index) => {
+    commentIndexMap[comment.innerHTML] = index;
+  });
+
+  // sort the selected comments based on the index
+  selectedComments.sort((a, b) => {
+    return commentIndexMap[a.content] - commentIndexMap[b.content];
+  });
+
+  return selectedComments;
+}
 
 // eslint-disable-next-line no-undef
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
@@ -199,12 +234,14 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
         comment.removeEventListener("click", commentListener);
       });
 
+      const sortedSelectedComments = sortSelectedComments(selectedComments);
+
       // open the popup and send a message with the selected post and comments
       chrome.runtime.sendMessage({
         type: "openPopup",
         data: {
           selectedPost: selectedPost,
-          selectedComments: selectedComments,
+          selectedComments: sortedSelectedComments,
         },
       });
 
