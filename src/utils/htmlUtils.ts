@@ -1,5 +1,7 @@
 // export parsedPostType
 
+import { imageKitUrl, redditMediaUrl } from "./helpers";
+
 export interface ParsedPostType {
   title?: string;
   content?: string;
@@ -85,12 +87,12 @@ export const parseRedditPost = (html: string): ParsedPostType => {
     // @ts-ignore
     author,
     // @ts-ignore
-    imageUrl,
+    imageUrl: redditMediaUrl(imageUrl),
     // @ts-ignore
-    posterValue,
+    posterValue: redditMediaUrl(posterValue),
     subreddit: {
       // @ts-ignore
-      iconUrl: subredditIconUrl,
+      iconUrl: imageKitUrl(subredditIconUrl),
       // @ts-ignore
       name: subredditName,
     },
@@ -127,10 +129,11 @@ export const parseRedditComment = (html: string): ParsedCommentType => {
     voteElement?.textContent !== "Vote"
       ? parseInt(String(voteElement?.textContent))
       : 0;
+
   return {
     author,
     // @ts-ignore
-    authorImageUrl,
+    authorImageUrl: imageKitUrl(authorImageUrl),
     postedDateTime,
     content,
     votes,

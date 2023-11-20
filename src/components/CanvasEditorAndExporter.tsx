@@ -3,6 +3,8 @@ import { parseRedditPost } from "../utils/htmlUtils";
 import Post from "./Post";
 import CommentChain from "./CommentChain";
 import html2canvas from "html2canvas";
+import { darkTheme } from "../utils/colors";
+import { size } from "../utils/size";
 
 const CanvasEditorAndExporter = ({
   selectedPost,
@@ -11,12 +13,7 @@ const CanvasEditorAndExporter = ({
   selectedPost?: any;
   selectedComments?: any;
 }) => {
-  console.log("selectedPost", selectedPost);
-  console.log("selectedComments", selectedComments);
-
   const parsedPost = parseRedditPost(selectedPost);
-
-  console.log("parsedPost", parsedPost);
 
   const generateImageAndDownload = () => {
     const div = document.getElementById("post-comment-chain-editor");
@@ -66,30 +63,89 @@ const CanvasEditorAndExporter = ({
         justifyContent: "center",
       }}
     >
-      <div>
+      <div
+        style={{
+          padding: "15px",
+          borderRadius: "10px",
+          backgroundColor: "#3f3f40",
+        }}
+      >
         <div
           style={{
-            width: "500px",
-            background: "#f5c7c4",
-            borderRadius: "0.5rem",
-            padding: "1rem",
+            display: "flex",
+            flexDirection: "row",
+            justifyContent: "space-between",
+            gap: "20px",
+            width: "100%",
+            marginBottom: "10px",
+          }}
+        >
+          <button
+            style={{
+              width: "100%",
+              padding: "10px",
+              fontSize: size.text2,
+              fontWeight: "bolder",
+              borderRadius: "10px",
+              cursor: "pointer",
+            }}
+            onClick={generateImageAndDownload}
+          >
+            Download
+          </button>
+          <button
+            style={{
+              width: "100%",
+              fontSize: size.text2,
+              fontWeight: "bolder",
+              borderRadius: "10px",
+              cursor: "pointer",
+            }}
+            onClick={copyImageToClipboard}
+          >
+            Copy to clipboard
+          </button>
+        </div>
+        <div style={{ marginBottom: "10px", fontWeight: "bold" }}>Preview</div>
+        <div
+          style={{
+            width: "700px",
+            background: darkTheme.background,
+            color: darkTheme.primaryText,
+            padding: "10px",
           }}
           id="post-comment-chain-editor"
         >
           <Post parsedPost={parsedPost} />
           {selectedComments?.length > 0 && (
-            <CommentChain comments={selectedComments} />
+            <>
+              {/* horizontal line */}
+              <div
+                style={{
+                  padding: "0px 10px",
+                  marginTop: "10px",
+                }}
+              >
+                <div
+                  style={{
+                    width: "100%",
+                    height: "0.5px",
+                    backgroundColor: darkTheme.border,
+                  }}
+                />
+              </div>
+              <CommentChain comments={selectedComments} />
+            </>
           )}
         </div>
-        <div>Preview</div>
+      </div>
 
+      {/* <div>
         <div>
           <button onClick={generateImageAndDownload}>Save</button>
           <button onClick={copyImageToClipboard}>Copy to clipboard</button>
         </div>
-      </div>
-
-      <div>Options here</div>
+      </div> */}
     </div>
   );
 };
